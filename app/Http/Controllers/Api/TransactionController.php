@@ -299,11 +299,7 @@ class TransactionController extends Controller
         }
 
         $customer = Customer::find($request->customer_id);
-        if ($customer->type == "Kiriman") {
-            $request->validate([
-                'marketing' => ['required', 'string', Rule::in(config('marketing.names'))],
-            ]);
-        }
+        $this->validateMarketing($request, $customer);
         $hasTransactionToday = $customer->transactions()
             ->whereDate('created_at', Carbon::today())
             ->exists();
@@ -434,11 +430,7 @@ class TransactionController extends Controller
         }
 
         $customer = Customer::find($request->new_transaction["customer_id"]);
-        if ($customer->type == "Kiriman") {
-            $request->validate([
-                'new_transaction.marketing' => ['required', 'string', Rule::in(config('marketing.names'))],
-            ]);
-        }
+        $this->validateMarketing($request, $customer, 'new_transaction.marketing');
         if ($transaction->trip_id && $customer->type == "Kiriman") {
             // Sebelumnya kiriman, sekarang tetep kiriman
             $trip = Trip::find($transaction->trip_id);
@@ -1343,6 +1335,7 @@ class TransactionController extends Controller
             "customer_id" => $transaction->customer_id,
             "trip_id" => $transaction->trip_id ?? null,
             "type" => $transaction->type,
+            "marketing" => $transaction->marketing,
             "user_id" => $transaction->user_id,
             "created_at" => Carbon::now(),
             // "created_at" => $transaction->created_at,
@@ -1375,6 +1368,20 @@ class TransactionController extends Controller
             'api_results' => TransactionCompleteResource::make($transaction)
         ];
         return SuccessResource::make($return);
+    }
+
+    /**
+     * Require a valid marketing name for Kiriman transactions.
+     */
+    private function validateMarketing(Request $request, Customer $customer, string $key = 'marketing'): void
+    {
+        if ($customer->type != "Kiriman") {
+            return;
+        }
+
+        $request->validate([
+            $key => ['required', 'string', Rule::in(config('marketing.names'))],
+        ]);
     }
 
     /**
