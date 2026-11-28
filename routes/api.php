@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\IncomeController;
 use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\LabaRugiController;
+use App\Http\Controllers\Api\MarketingController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ReportRitController;
@@ -53,6 +54,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:api'], function () {
     Route::apiResource('item', ItemController::class);
     Route::apiResource('cashback', CashbackController::class);
     Route::get('/customer/get_lean_data', [CustomerController::class, 'get_lean_data']);
+    Route::get('/marketing', [MarketingController::class, 'index']);
     Route::get('/customer/only_get_owner', [CustomerController::class, 'only_get_owner']);
     Route::apiResource('customer', CustomerController::class);
     Route::post('/customer/search', [CustomerController::class, 'search']);

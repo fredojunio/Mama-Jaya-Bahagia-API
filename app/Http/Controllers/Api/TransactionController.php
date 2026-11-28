@@ -27,6 +27,7 @@ use App\Models\RejectTransaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class TransactionController extends Controller
 {
@@ -298,6 +299,11 @@ class TransactionController extends Controller
         }
 
         $customer = Customer::find($request->customer_id);
+        if ($customer->type == "Kiriman") {
+            $request->validate([
+                'marketing' => ['required', 'string', Rule::in(config('marketing.names'))],
+            ]);
+        }
         $hasTransactionToday = $customer->transactions()
             ->whereDate('created_at', Carbon::today())
             ->exists();
@@ -340,6 +346,7 @@ class TransactionController extends Controller
             "customer_id" => $request->customer_id,
             "trip_id" => $trip ? $trip->id : null,
             "type" => $customer->type,
+            "marketing" => $customer->type == "Kiriman" ? $request->marketing : null,
             "user_id" => auth()->id(),
             "created_at" => $customer->type != "Kiriman" ? $request->date : Carbon::now()
         ]);
@@ -427,6 +434,11 @@ class TransactionController extends Controller
         }
 
         $customer = Customer::find($request->new_transaction["customer_id"]);
+        if ($customer->type == "Kiriman") {
+            $request->validate([
+                'new_transaction.marketing' => ['required', 'string', Rule::in(config('marketing.names'))],
+            ]);
+        }
         if ($transaction->trip_id && $customer->type == "Kiriman") {
             // Sebelumnya kiriman, sekarang tetep kiriman
             $trip = Trip::find($transaction->trip_id);
@@ -514,6 +526,7 @@ class TransactionController extends Controller
             "customer_id" => $request->new_transaction["customer_id"],
             "trip_id" => $customer->type == "Kiriman" ? $transaction->trip_id : null,
             "type" => $customer->type,
+            "marketing" => $customer->type == "Kiriman" ? $request->new_transaction["marketing"] : null,
             "revision_requested" => 0,
             "revision_allowed" => 0,
         ]);

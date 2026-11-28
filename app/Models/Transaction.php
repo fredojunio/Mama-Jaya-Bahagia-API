@@ -30,6 +30,7 @@ class Transaction extends Model
         "customer_id", "cas_id",
         "trip_id",
         "type",
+        "marketing",
         "created_at",
         "user_id"
     ];

@@ -42,6 +42,7 @@ class TransactionResource extends JsonResource
             "rits" => RitTransactionResource::collection($this->rits),
             "savings" => $this->savings,
             "type" => $this->type,
+            "marketing" => $this->marketing,
             "payments" => $this->payments,
         ];
     }
