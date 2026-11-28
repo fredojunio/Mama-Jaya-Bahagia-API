@@ -90,6 +90,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth:api'], function () {
     Route::get('/transaction/get_requested_revisions', [TransactionController::class, 'get_requested_revisions']);
     Route::post('/transaction/{transaction}/request_revision/', [TransactionController::class, 'request_revision']);
     Route::get('/transaction/{transaction}/approve_revision/', [TransactionController::class, 'approve_revision']);
+    Route::get('/transaction/{transaction}/reject_revision/', [TransactionController::class, 'reject_revision']);
     Route::get('/transaction/{transaction}/reject_finance', [TransactionController::class, 'reject_finance']);
     Route::post('/transaction/{transaction}/return', [TransactionController::class, 'return']);
     Route::apiResource('transaction', TransactionController::class);

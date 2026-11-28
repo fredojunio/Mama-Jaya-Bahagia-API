@@ -1193,6 +1193,23 @@ class TransactionController extends Controller
         return SuccessResource::make($return);
     }
 
+    public function reject_revision(Transaction $transaction)
+    {
+        $transaction->update([
+            "revision_requested" => 0,
+            "revision_allowed" => 0,
+            "revision_note" => null,
+        ]);
+
+        $return = [
+            'api_code' => 200,
+            'api_status' => true,
+            'api_message' => 'Sukses',
+            'api_results' => TransactionResource::make($transaction)
+        ];
+        return SuccessResource::make($return);
+    }
+
     public function return(Request $request, Transaction $transaction)
     {
         $rit_transaction = RitTransaction::find($request->rit_id);

@@ -93,17 +93,19 @@ class ItemController extends Controller
 
     public function update_rit_prices(Request $request, Item $item)
     {
+        $userName = auth()->user() ? auth()->user()->name : 'User';
         $itemIds = Item::where('code', $item->code)->pluck('id');
         $rits = Rit::whereIn('item_id', $itemIds)->whereNull('sold_date')->get();
 
         foreach ($rits as $rit) {
+            $oldSellPrice = $rit->sell_price;
             $rit->update([
                 'sell_price' => $request->sell_price
             ]);
-            // RitHistory::create([
-            //     "info" => "Harga jual diupdate secara masal dari item code. Harga Jual baru: {$request->sell_price}",
-            //     "rit_id" => $rit->id
-            // ]);
+            RitHistory::create([
+                "info" => "Harga jual diupdate secara masal dari Master Harga oleh {$userName}. Harga Jual sebelumnya: {$oldSellPrice}, Harga Jual baru: {$request->sell_price}",
+                "rit_id" => $rit->id
+            ]);
         }
 
         $return = [
