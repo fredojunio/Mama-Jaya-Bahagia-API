@@ -10,8 +10,6 @@ return [
         'Adelia',
         'Linda',
         'Ferry',
-        'Yeri',
-        'Martda',
-        'Meiling',
+        'Admin',
     ],
 ];
